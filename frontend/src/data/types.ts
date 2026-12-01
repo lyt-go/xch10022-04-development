@@ -19,6 +19,8 @@ export type ModuleMeta = {
   actionTargets: Record<string, string>
   hold?: { action: string; source: string; match_field: string; source_status: string; message: string } | null
   metrics: string[]
+  /** 模块附带的专用面板：探方顺序 / 凭据台账。 */
+  features?: string[]
 }
 
 export type PageResult = {

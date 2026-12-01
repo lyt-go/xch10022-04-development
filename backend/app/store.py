@@ -28,7 +28,11 @@ class Store:
             )
 
     def connect(self):
-        return sqlite3.connect(self.path, timeout=10)
+        db = sqlite3.connect(self.path, timeout=10)
+        # WAL 让只读查询不必等写事务，签收回查不会和现场录入互相卡住。
+        db.execute("PRAGMA journal_mode=WAL")
+        db.execute("PRAGMA busy_timeout=10000")
+        return db
 
     @contextmanager
     def edit(self, module):
@@ -45,6 +49,24 @@ class Store:
             finally:
                 self.active.reset(token)
 
+    @contextmanager
+    def edit_many(self, modules):
+        """跨模块写事务：一次持有多张表的快照，校验读到的都是同一时刻的数据。"""
+        ordered = list(dict.fromkeys(modules))
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            records = {module: self.read(db, module) for module in ordered}
+            token = self.active.set((db, ordered, records))
+            try:
+                yield
+                for module in ordered:
+                    db.execute(
+                        "INSERT OR REPLACE INTO modules VALUES (?,?)",
+                        (module, json.dumps(records[module], ensure_ascii=False)),
+                    )
+            finally:
+                self.active.reset(token)
+
     @staticmethod
     def read(db, module):
         row = db.execute(
@@ -53,12 +75,32 @@ class Store:
         return json.loads(row[0]) if row else []
 
     def module_names(self):
-        return sorted(SEED_ROWS)
+        with closing(self.connect()) as db:
+            return [
+                row[0]
+                for row in db.execute("SELECT name FROM modules ORDER BY name")
+            ]
+
+    def in_transaction(self) -> bool:
+        return self.active.get() is not None
+
+    @contextmanager
+    def transaction(self, modules):
+        """已有事务时直接复用，避免同一线程开第二个连接把自己锁住。"""
+        if self.in_transaction():
+            yield
+            return
+        with self.edit_many(modules):
+            yield
 
     def rows(self, module):
         active = self.active.get()
         if active:
             db, current, records = active
+            if isinstance(current, (list, tuple, set)):
+                if module in current:
+                    return records[module]
+                return self.read(db, module)
             return records if module == current else self.read(db, module)
         with closing(self.connect()) as db:
             return self.read(db, module)

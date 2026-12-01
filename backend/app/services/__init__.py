@@ -7,6 +7,8 @@ from app.services.trench_layout import TrenchLayoutService
 from app.services.stratum_record import StratumRecordService
 from app.services.artifact_register import ArtifactRegisterService
 from app.services.feature_record import FeatureRecordService
+from app.services.feature_relation import FeatureRelationService
+from app.services.locality_hold import LocalityHoldService
 from app.services.photography_log import PhotographyLogService
 from app.services.drawing_archive import DrawingArchiveService
 from app.services.soil_sample_tag import SoilSampleTagService
@@ -27,6 +29,8 @@ SERVICES: dict[str, BaseModuleService] = {
     "stratum_record": StratumRecordService(),
     "artifact_register": ArtifactRegisterService(),
     "feature_record": FeatureRecordService(),
+    "feature_relation": FeatureRelationService(),
+    "locality_hold": LocalityHoldService(),
     "photography_log": PhotographyLogService(),
     "drawing_archive": DrawingArchiveService(),
     "soil_sample_tag": SoilSampleTagService(),

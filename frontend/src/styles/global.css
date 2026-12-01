@@ -251,3 +251,74 @@ h2 {
     max-height: 90dvh;
   }
 }
+/* 探方顺序与凭据台账 */
+.order-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 0 0 15px;
+}
+.order-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.order-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.order-note {
+  font-size: 13px;
+  color: #8a5a1b;
+}
+.order-body {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.order-line {
+  margin: 0 0 6px;
+}
+.order-chain {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.order-empty {
+  color: var(--muted);
+}
+.order-hold {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fdf3e3;
+  color: #7a4a0f;
+}
+.order-list {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  color: var(--muted);
+}
+.order-unresolved {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fbecec;
+  color: #8a2020;
+}
+.info-text {
+  color: #1c6b4a;
+}
+.banner {
+  border: 1px solid #e3c98f;
+  background: #fdf6e7;
+  color: #74511c;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  margin: 0 0 12px;
+}
